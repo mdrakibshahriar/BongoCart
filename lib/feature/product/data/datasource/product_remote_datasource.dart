@@ -59,10 +59,11 @@ class ProductRemoteDatasourceImpl extends ProductRemoteDatasource {
   Future<({List<ProductModel> products})> searchProduct({
     String? searchKeyword,
   }) async {
-    final query = {"": searchKeyword};
+    final query = {'searchKeyword': searchKeyword?.trim()};
     final response = await apiClient.get(
       ApiEndpoints.searchProducts,
       queryParameters: query,
+      requiresAuth: false,
     );
     //print("search res ${response.data}");
     if (response.statusCode == 200 && response.data['success'] == true) {

@@ -16,6 +16,8 @@ class ExplorePage extends StatefulWidget {
 
 class _ExplorePageState extends State<ExplorePage> {
   final TextEditingController searchController = .new();
+  bool _hasSearchQuery = false;
+
   @override
   void dispose() {
     searchController.dispose();
@@ -31,6 +33,7 @@ class _ExplorePageState extends State<ExplorePage> {
           CustomSearchBar(
             searchController: searchController,
             onChanged: (value) {
+              setState(() => _hasSearchQuery = value.trim().isNotEmpty);
               context.read<ProductsBloc>().add(
                 SearchProductEvent(query: value),
               );
@@ -40,6 +43,9 @@ class _ExplorePageState extends State<ExplorePage> {
           Expanded(
             child: BlocBuilder<ProductsBloc, ProductsState>(
               builder: (context, state) {
+                if (!_hasSearchQuery) {
+                  return const Center(child: Text('Search for a product'));
+                }
                 if (state is ProductLoading) {
                   return const Loader();
                 } else if (state is ProductError) {

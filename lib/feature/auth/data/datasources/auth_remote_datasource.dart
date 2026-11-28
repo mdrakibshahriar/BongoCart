@@ -53,7 +53,6 @@ class AuthRemoteDatasourceImpl implements AuthRemoteDatasource {
     final response = await apiClient.get(
       '${ApiEndpoints.userGet}/${Uri.encodeComponent(email)}',
     );
-    print(response);
     if (response.statusCode == 200 && response.data['success'] == true) {
       return UserModel.fromJson(response.data['data']['user']);
     } else {

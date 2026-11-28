@@ -93,4 +93,36 @@ void main() {
       'sortOrder': 'asc',
     });
   });
+
+  test('searchProduct sends the keyword to the search endpoint', () async {
+    SharedPreferences.setMockInitialValues({'CACHED_JWT_TOKEN': 'saved-token'});
+    final preferences = await SharedPreferences.getInstance();
+    final dio = Dio();
+    final apiClient = ApiClient(dio: dio, preference: preferences);
+    RequestOptions? request;
+
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          request = options;
+          handler.resolve(
+            Response(
+              requestOptions: options,
+              statusCode: 200,
+              data: {'success': true, 'data': <dynamic>[]},
+            ),
+          );
+        },
+      ),
+    );
+
+    final result = await ProductRemoteDatasourceImpl(
+      apiClient: apiClient,
+    ).searchProduct(searchKeyword: '  headphones  ');
+
+    expect(result.products, isEmpty);
+    expect(request?.path, ApiEndpoints.searchProducts);
+    expect(request?.queryParameters, {'searchKeyword': 'headphones'});
+    expect(request?.headers.containsKey('Authorization'), isFalse);
+  });
 }

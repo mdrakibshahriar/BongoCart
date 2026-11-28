@@ -27,7 +27,7 @@ void main() {
                 'success': true,
                 'data': {
                   'user': {
-                    'id': 'user-id',
+                    '_id': 'user-id',
                     'firstName': 'Test',
                     'lastName': 'User',
                     'email': 'test@example.com',
@@ -51,6 +51,7 @@ void main() {
     ).getUser('test@example.com');
 
     expect(user.email, 'test@example.com');
+    expect(user.id, 'user-id');
     expect(
       request?.uri.path.endsWith(
         '${ApiEndpoints.userGet.substring(ApiEndpoints.baseUrl.length)}/test%40example.com',

@@ -1,6 +1,10 @@
 import 'package:bongocart/core/theme/theme.dart';
 import 'package:bongocart/feature/auth/presentation/bloc/auth_bloc.dart';
 import 'package:bongocart/feature/auth/presentation/pages/auth_redirector.dart';
+import 'package:bongocart/feature/brand/cubit/brand_cubit.dart';
+import 'package:bongocart/feature/cart/presentation/bloc/cart_bloc.dart';
+import 'package:bongocart/feature/category/cubit/cate_cubit.dart';
+import 'package:bongocart/feature/order/presentation/bloc/order_bloc.dart';
 import 'package:bongocart/feature/product/presentation/bloc/products_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -27,6 +31,10 @@ class BongoCart extends StatelessWidget {
         BlocProvider(
           create: (context) => di.sl<ProductsBloc>()..add(FetchProductEvent()),
         ),
+        BlocProvider(create: (context) => CartBloc()),
+        BlocProvider(create: (context) => di.sl<OrderBloc>()),
+        BlocProvider(create: (context) => di.sl<CateCubit>()..fetchCates()),
+        BlocProvider(create: (context) => di.sl<BrandCubit>()..fetchBrands()),
       ],
 
       child: ScreenUtilInit(

@@ -1,24 +1,51 @@
+import 'package:bongocart/feature/cart/presentation/bloc/cart_bloc.dart';
+import 'package:bongocart/feature/cart/presentation/pages/cart_page.dart';
 import 'package:bongocart/feature/product/presentation/pages/explore_page.dart';
 import 'package:bongocart/feature/product/presentation/pages/products_page.dart';
+import 'package:bongocart/feature/profile/presentation/pages/profile_page.dart';
+import 'package:bongocart/feature/order/presentation/pages/order_page.dart';
+import 'package:bongocart/feature/auth/presentation/bloc/auth_bloc.dart';
+import 'package:bongocart/feature/order/presentation/bloc/order_bloc.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class MainScreen extends StatefulWidget {
-  static route() => MaterialPageRoute(builder: (context) => MainScreen());
+  static final GlobalKey<MainScreenState> stateKey =
+      GlobalKey<MainScreenState>();
+
+  static void switchToOrders(BuildContext context) {
+    stateKey.currentState?.showOrders();
+  }
+
+  static Route<void> route() =>
+      MaterialPageRoute(builder: (context) => MainScreen(key: stateKey));
   const MainScreen({super.key});
 
   @override
-  State<MainScreen> createState() => _MainScreenState();
+  State<MainScreen> createState() => MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen> {
+class MainScreenState extends State<MainScreen> {
   int _currentIdx = 0;
   final List<Widget> _pages = [
     ProductsPage(),
     ExplorePage(),
-    Center(child: Container(child: Text("Cart"))),
-    Center(child: Container(child: Text("Orders"))),
-    Center(child: Container(child: Text("Profile"))),
+    CartPage(),
+    const OrderPage(),
+    ProfilePage(),
   ];
+
+  void showOrders() {
+    if (!mounted) return;
+    setState(() => _currentIdx = 3);
+    final authState = context.read<AuthBloc>().state;
+    if (authState is Authenticated) {
+      context.read<OrderBloc>().add(
+        FetchOrdersEvent(email: authState.user.email),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,28 +60,52 @@ class _MainScreenState extends State<MainScreen> {
             _currentIdx = value;
           });
         },
-        destinations: const [
-          NavigationDestination(
+        destinations: [
+          const NavigationDestination(
             icon: Icon(Icons.storefront_outlined),
             selectedIcon: Icon(Icons.storefront),
             label: 'Shop',
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.explore_outlined),
             selectedIcon: Icon(Icons.explore),
             label: 'Explore',
           ),
-          NavigationDestination(
-            icon: Icon(Icons.shopping_bag_outlined),
-            selectedIcon: Icon(Icons.shopping_bag),
-            label: 'Cart',
+          BlocBuilder<CartBloc, CartState>(
+            builder: (context, state) {
+              return Stack(
+                children: [
+                  NavigationDestination(
+                    icon: Icon(Icons.shopping_bag_outlined),
+                    selectedIcon: Icon(Icons.shopping_bag),
+                    label: 'Cart',
+                  ),
+                  if (state.items.isNotEmpty)
+                    Positioned(
+                      top: 6.h,
+                      left: 18.w,
+                      child: Container(
+                        padding: EdgeInsets.all(4.r),
+                        decoration: BoxDecoration(
+                          color: Colors.blueAccent,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Text(
+                          "${state.items.length}",
+                          style: TextStyle(fontSize: 14, color: Colors.white),
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.local_shipping_outlined),
             selectedIcon: Icon(Icons.local_shipping),
             label: 'Orders',
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.person_outline),
             selectedIcon: Icon(Icons.person),
             label: 'Profile',

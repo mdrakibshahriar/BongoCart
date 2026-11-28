@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CustomTextBox extends StatefulWidget {
   final IconData? icon;
-  final double? fontSize;
+  final double? fontSize, iconSize;
   final String? preText, postText;
   final Color boxColor, fontColor;
   final FontWeight fw;
@@ -12,6 +12,7 @@ class CustomTextBox extends StatefulWidget {
     super.key,
     this.icon,
     this.fontSize,
+    this.iconSize,
     this.preText = '',
     this.postText = '',
     this.boxColor = Colors.transparent,
@@ -36,7 +37,11 @@ class _CustomTextBoxState extends State<CustomTextBox> {
       child: Row(
         children: [
           if (widget.icon != null) ...[
-            Icon(widget.icon, color: widget.fontColor, size: 14.r),
+            Icon(
+              widget.icon,
+              color: widget.fontColor,
+              size: widget.iconSize ?? 14.r,
+            ),
           ],
           Text(
             "${widget.preText} ${widget.postText}",

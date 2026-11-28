@@ -11,6 +11,7 @@ final class FetchProductEvent extends ProductsEvent {
   final String? category;
   final String? brand;
   final int page;
+  final int limit;
 
   final String sortBy;
   final String sortOrder;
@@ -19,12 +20,16 @@ final class FetchProductEvent extends ProductsEvent {
     this.category,
     this.brand,
     this.page = 1,
-
+    this.limit = 10,
     this.sortBy = 'createdAt',
     this.sortOrder = 'desc',
   });
   @override
-  List<Object?> get props => [category, brand, page, sortBy, sortOrder];
+  List<Object?> get props => [category, brand, page, limit, sortBy, sortOrder];
+}
+
+final class LoadMoreProductsEvent extends ProductsEvent {
+  const LoadMoreProductsEvent();
 }
 
 final class SearchProductEvent extends ProductsEvent {

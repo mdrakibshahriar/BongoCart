@@ -13,7 +13,7 @@ class AuthRedirector extends StatelessWidget {
     return BlocBuilder<AuthBloc, AuthState>(
       builder: (context, state) {
         if (state is Authenticated) {
-          return const MainScreen();
+          return MainScreen(key: MainScreen.stateKey);
         }
         if (state is Unauthenticated || state is AuthError) {
           return const LoginPage();
