@@ -13,6 +13,7 @@ class ApiEndpoints {
 
   // Product Module
   static const String products = '$baseUrl/products';
+  static String productsDelete(String id) => '$baseUrl/products/$id';
   static const String productAdd = '$baseUrl/products/product-add';
   static const String productAddAll = '$baseUrl/products/product-add-all';
   static const String productUpdate = '$baseUrl/products/product-update';
@@ -23,7 +24,11 @@ class ApiEndpoints {
   // Brand & Category
   static const String brand = '$baseUrl/brand';
   static const String brandAdd = '$baseUrl/brand/brand-add';
+  static String brandDelete(String id) => '$baseUrl/brand/$id';
+  static String brandUpdate(String id) => '$baseUrl/brand/$id';
   static const String category = '$baseUrl/category';
+  static String categoryDelete(String id) => '$baseUrl/category/$id';
+  static String categoryUpdate(String id) => '$baseUrl/category/$id';
   static const String categoryAdd = '$baseUrl/category/category-add';
 
   // Order & SSLCommerz

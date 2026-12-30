@@ -22,6 +22,7 @@ class CartPage extends StatefulWidget {
 class _CartPageState extends State<CartPage> {
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return BlocListener<OrderBloc, OrderState>(
       listener: (context, orderState) {
         if (orderState is OrderError) {
@@ -83,76 +84,78 @@ class _CartPageState extends State<CartPage> {
                             itemCount: state.items.length,
                             itemBuilder: (context, index) {
                               final cartItem = state.items[index];
-                              return ListTile(
-                                leading: SizedBox(
-                                  height: 60.h,
-                                  width: 60.w,
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(20),
-                                    child: ImageViewer(
-                                      imageUrl: cartItem.product.imageUrl,
+                              return Card(
+                                child: ListTile(
+                                  leading: SizedBox(
+                                    height: 60.h,
+                                    width: 70.w,
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(6.r),
+                                      child: ImageViewer(
+                                        imageUrl: cartItem.product.imageUrl,
+                                      ),
                                     ),
                                   ),
-                                ),
-                                title: Text(cartItem.product.productName),
-                                subtitle: Text(
-                                  "\$${cartItem.product.price}",
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                trailing: Container(
-                                  height: 24.h,
-                                  width: 70.w,
-                                  decoration: BoxDecoration(
-                                    color: Colors.black,
-                                    borderRadius: BorderRadius.circular(5.r),
+                                  title: Text(cartItem.product.productName),
+                                  subtitle: Text(
+                                    "\$${cartItem.product.price}",
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceEvenly,
-                                    children: [
-                                      GestureDetector(
-                                        onTap: () {
-                                          final int newQuantity =
-                                              cartItem.quantity - 1;
-                                          context.read<CartBloc>().add(
-                                            UpdateCartQuantityEvent(
-                                              productId: cartItem.product.id,
-                                              quantity: newQuantity,
-                                            ),
-                                          );
-                                        },
-                                        child: Icon(
-                                          Icons.remove,
-                                          size: 14.r,
-                                          color: Colors.white,
+                                  trailing: Container(
+                                    height: 24.h,
+                                    width: 70.w,
+                                    decoration: BoxDecoration(
+                                      color: colorScheme.primary,
+                                      borderRadius: BorderRadius.circular(5.r),
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceEvenly,
+                                      children: [
+                                        GestureDetector(
+                                          onTap: () {
+                                            final int newQuantity =
+                                                cartItem.quantity - 1;
+                                            context.read<CartBloc>().add(
+                                              UpdateCartQuantityEvent(
+                                                productId: cartItem.product.id,
+                                                quantity: newQuantity,
+                                              ),
+                                            );
+                                          },
+                                          child: Icon(
+                                            Icons.remove,
+                                            size: 14.r,
+                                            color: colorScheme.onPrimary,
+                                          ),
                                         ),
-                                      ),
-                                      Text(
-                                        cartItem.quantity.toString(),
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 14.sp,
-                                          fontWeight: FontWeight(800),
+                                        Text(
+                                          cartItem.quantity.toString(),
+                                          style: TextStyle(
+                                            color: colorScheme.onPrimary,
+                                            fontSize: 14.sp,
+                                            fontWeight: FontWeight(800),
+                                          ),
                                         ),
-                                      ),
-                                      GestureDetector(
-                                        onTap: () {
-                                          final int newQuantity =
-                                              cartItem.quantity + 1;
-                                          context.read<CartBloc>().add(
-                                            UpdateCartQuantityEvent(
-                                              productId: cartItem.product.id,
-                                              quantity: newQuantity,
-                                            ),
-                                          );
-                                        },
-                                        child: Icon(
-                                          Icons.add,
-                                          size: 14.r,
-                                          color: Colors.white,
+                                        GestureDetector(
+                                          onTap: () {
+                                            final int newQuantity =
+                                                cartItem.quantity + 1;
+                                            context.read<CartBloc>().add(
+                                              UpdateCartQuantityEvent(
+                                                productId: cartItem.product.id,
+                                                quantity: newQuantity,
+                                              ),
+                                            );
+                                          },
+                                          child: Icon(
+                                            Icons.add,
+                                            size: 14.r,
+                                            color: colorScheme.onPrimary,
+                                          ),
                                         ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
                                 ),
                               );
@@ -164,9 +167,12 @@ class _CartPageState extends State<CartPage> {
                       width: double.infinity,
                       padding: EdgeInsets.all(8.r),
                       decoration: BoxDecoration(
-                        color: Colors.black87,
+                        color: colorScheme.surface,
                         borderRadius: BorderRadius.circular(16.r),
-                        border: Border.all(color: Colors.black12, width: 1),
+                        border: Border.all(
+                          color: colorScheme.onInverseSurface,
+                          width: 1,
+                        ),
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -176,11 +182,11 @@ class _CartPageState extends State<CartPage> {
                             children: [
                               Text(
                                 "Subtotal",
-                                style: TextStyle(color: Colors.white),
+                                style: TextStyle(color: colorScheme.onSurface),
                               ),
                               Text(
                                 "\$${state.subtotal.toStringAsFixed(2)}",
-                                style: TextStyle(color: Colors.white),
+                                style: TextStyle(color: colorScheme.onSurface),
                               ),
                             ],
                           ),
@@ -189,11 +195,11 @@ class _CartPageState extends State<CartPage> {
                             children: [
                               Text(
                                 "Delivery",
-                                style: TextStyle(color: Colors.white),
+                                style: TextStyle(color: colorScheme.onSurface),
                               ),
                               Text(
                                 "\$${state.shippingFee.toStringAsFixed(2)}",
-                                style: TextStyle(color: Colors.white),
+                                style: TextStyle(color: colorScheme.onSurface),
                               ),
                             ],
                           ),
@@ -204,16 +210,16 @@ class _CartPageState extends State<CartPage> {
                               Text(
                                 "Total",
                                 style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 16,
+                                  color: colorScheme.onSurface,
+                                  fontSize: 16.sp,
                                   fontWeight: FontWeight(800),
                                 ),
                               ),
                               Text(
                                 "\$${state.totalAmount.toStringAsFixed(2)}",
                                 style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 16,
+                                  color: colorScheme.onSurface,
+                                  fontSize: 16.sp,
                                   fontWeight: FontWeight(800),
                                 ),
                               ),
@@ -266,9 +272,9 @@ class _CartPageState extends State<CartPage> {
                           ),
                         );
                       },
-                      buttonColor: Colors.blueAccent,
+                      buttonColor: colorScheme.primary,
                       buttonText: "Proceed to Payment",
-                      textColor: Colors.white,
+                      textColor: colorScheme.onPrimary,
                       buttonWidth: double.infinity,
                     ),
                   ],

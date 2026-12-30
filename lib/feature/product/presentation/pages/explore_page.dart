@@ -55,31 +55,34 @@ class _ExplorePageState extends State<ExplorePage> {
                     itemCount: state.products.length,
                     itemBuilder: (context, index) {
                       final product = state.products[index];
-                      return ListTile(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            ProductDetailsPage.route(product),
-                          );
-                        },
-                        leading: SizedBox(
-                          height: 60.h,
-                          width: 60.w,
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(20),
-                            child: ImageViewer(imageUrl: product.imageUrl),
+                      return Card(
+                        child: ListTile(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              ProductDetailsPage.route(product),
+                            );
+                          },
+                          leading: SizedBox(
+                            height: 60.h,
+                            width: 70.w,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(6.r),
+                              child: ImageViewer(imageUrl: product.imageUrl),
+                            ),
                           ),
-                        ),
-                        title: Text(product.productName),
-                        subtitle: Text(
-                          product.description,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        trailing: Column(
-                          children: [
-                            Text("Price: \$${product.price}"),
-                            Text("In-Stock: ${product.availableQuantity}"),
-                          ],
+                          title: Text(product.productName),
+                          subtitle: Text(
+                            product.description,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          trailing: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text("Price: ${product.price} TK"),
+                              Text("In-Stock: ${product.availableQuantity}"),
+                            ],
+                          ),
                         ),
                       );
                     },

@@ -28,6 +28,7 @@ class _OrderPageState extends State<OrderPage> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return BlocBuilder<OrderBloc, OrderState>(
       builder: (context, state) {
         if (state is OrdersLoading) {
@@ -36,12 +37,12 @@ class _OrderPageState extends State<OrderPage> {
         if (state is OrderError) {
           return Center(
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: EdgeInsets.all(24.r),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(state.message, textAlign: TextAlign.center),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12.h),
                   FilledButton(
                     onPressed: _fetchOrders,
                     child: const Text('Retry'),
@@ -59,9 +60,9 @@ class _OrderPageState extends State<OrderPage> {
                   Text('No orders yet'),
                   CustomButton(
                     onTap: _fetchOrders,
-                    buttonColor: Colors.blueGrey,
+                    buttonColor: colorScheme.primary,
                     buttonText: "Try again",
-                    textColor: Colors.white,
+                    textColor: colorScheme.onPrimary,
                   ),
                 ],
               ),
@@ -70,7 +71,7 @@ class _OrderPageState extends State<OrderPage> {
           return RefreshIndicator(
             onRefresh: () async => _fetchOrders(),
             child: ListView.separated(
-              padding: const EdgeInsets.all(12),
+              padding: EdgeInsets.all(12.r),
               itemCount: state.orders.length,
               separatorBuilder: (_, _) => const SizedBox(height: 8),
               itemBuilder: (context, index) {
@@ -95,7 +96,7 @@ class _OrderPageState extends State<OrderPage> {
                               boxColor: _statusColor(status),
                               preText: status,
                               fw: FontWeight(600),
-                              fontColor: Colors.white,
+                              fontColor: colorScheme.onPrimary,
                             ),
                           ],
                         ),
@@ -108,7 +109,7 @@ class _OrderPageState extends State<OrderPage> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text("$name  x$qty"),
-                              Text("${price * qty}TK"),
+                              Text("${price * qty} TK"),
                             ],
                           );
                         }),
@@ -163,9 +164,9 @@ class _OrderPageState extends State<OrderPage> {
     if (lower.contains('delivered') || lower.contains('paid')) {
       return Colors.green;
     }
-    if (lower.contains('cancel') || lower.contains('fail')) {
+    if (lower.contains('cancelled') || lower.contains('fail')) {
       return Colors.red;
     }
-    return Colors.orange;
+    return Colors.blue.shade700;
   }
 }

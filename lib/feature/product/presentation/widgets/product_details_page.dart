@@ -1,8 +1,15 @@
 import 'package:bongocart/core/utils/custom_text_box.dart';
 import 'package:bongocart/core/utils/image_viewer.dart';
+import 'package:bongocart/core/utils/show_snackbar.dart';
+import 'package:bongocart/feature/auth/presentation/bloc/auth_bloc.dart';
+import 'package:bongocart/feature/cart/presentation/bloc/cart_bloc.dart';
+import 'package:bongocart/feature/order/data/models/cart_model.dart';
+import 'package:bongocart/feature/order/data/models/user_model.dart';
+import 'package:bongocart/feature/order/presentation/bloc/order_bloc.dart';
 import 'package:bongocart/feature/product/domain/entities/product_entity.dart';
 import 'package:bongocart/feature/product/presentation/widgets/custom_button.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ProductDetailsPage extends StatefulWidget {
@@ -28,7 +35,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
   @override
   Widget build(BuildContext context) {
     final product = widget.product;
-
+    final colorScheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: Text(widget.product.productName)),
       body: SingleChildScrollView(
@@ -43,7 +50,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                     width: double.infinity,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
-                      color: Colors.black26,
+                      color: colorScheme.primary,
                     ),
                     child: ImageViewer(imageUrl: product.imageUrl),
                   ),
@@ -63,15 +70,15 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                               ? (product.oldPrice! - product.price)
                                     .toStringAsFixed(2)
                               : 0.toString(),
-                          boxColor: Colors.blue,
-                          fontColor: Colors.white,
+                          boxColor: colorScheme.secondary,
+                          fontColor: colorScheme.onSecondary,
                           fw: FontWeight.w800,
                         ),
                         CustomTextBox(
                           icon: Icons.shield_outlined,
-                          boxColor: Colors.black87,
+                          boxColor: colorScheme.primary,
                           postText: "${product.availableQuantity} in Stock",
-                          fontColor: Colors.green,
+                          fontColor: colorScheme.onPrimary,
                           fw: FontWeight.bold,
                         ),
                       ],
@@ -83,8 +90,8 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
               CustomTextBox(
                 preText: product.brand,
                 postText: "• ${product.category}",
-                boxColor: Colors.transparent,
-                fontColor: Colors.blue,
+
+                fontColor: colorScheme.onSurface,
                 fontSize: 16.sp,
               ),
               CustomTextBox(preText: product.productName, fontSize: 20.sp),
@@ -104,7 +111,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                         preText: "\$${product.oldPrice ?? 0}",
 
                         fontSize: 14.sp,
-                        fontColor: Colors.black54,
+                        fontColor: colorScheme.primary.withAlpha(100),
                         textDecoration: TextDecoration.lineThrough,
                       ),
                     ],
@@ -121,7 +128,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                       ),
                       CustomTextBox(
                         preText: "(${product.ratingsQuantity})",
-                        fontColor: Colors.black54,
+                        fontColor: colorScheme.primary.withAlpha(150),
                       ),
                     ],
                   ),
@@ -130,7 +137,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
               Container(
                 padding: EdgeInsets.all(10.r),
                 decoration: BoxDecoration(
-                  color: Colors.black12,
+                  color: colorScheme.primaryContainer,
                   borderRadius: BorderRadius.circular(10.r),
                   border: Border.all(width: 0.5),
                 ),
@@ -141,19 +148,56 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                 children: [
                   Expanded(
                     child: CustomButton(
-                      onTap: () {},
+                      onTap: () {
+                        context.read<CartBloc>().add(
+                          AddToCartEvent(product: product),
+                        );
+                        showSnackbar('${product.productName} added to cart');
+                      },
                       buttonText: "Add to Cart",
-                      buttonColor: Colors.black54,
-                      textColor: Colors.white,
+                      buttonColor: colorScheme.primary,
+                      textColor: colorScheme.onPrimary,
                     ),
                   ),
                   SizedBox(width: 10.w),
                   Expanded(
                     child: CustomButton(
-                      onTap: () {},
+                      onTap: () {
+                        final authState = context.read<AuthBloc>().state;
+                        if (authState is! Authenticated) {
+                          showSnackbar('Please sign in before checkout');
+                          return;
+                        }
+                        final user = authState.user;
+
+                        context.read<OrderBloc>().add(
+                          CreateOrderEvent(
+                            userData: UserModel(
+                              id: user.id,
+                              firstName: user.firstName,
+                              lastName: user.lastName,
+                              email: user.email,
+                              phone: user.phone,
+                              address: user.address,
+                              city: user.city,
+                            ),
+                            cartItems: [
+                              CartModel(
+                                id: product.id,
+                                productName: product.productName,
+                                imageUrl: product.imageUrl,
+                                price: product.price,
+                                sales: product.sales,
+                                availableQuantity: product.availableQuantity,
+                                quantity: 1,
+                              ),
+                            ],
+                          ),
+                        );
+                      },
                       buttonText: "Buy Now",
-                      buttonColor: Colors.blue,
-                      textColor: Colors.white,
+                      buttonColor: colorScheme.secondary,
+                      textColor: colorScheme.onSecondary,
                     ),
                   ),
                 ],
@@ -163,7 +207,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
               Container(
                 padding: EdgeInsets.all(10.r),
                 decoration: BoxDecoration(
-                  color: Colors.black12,
+                  color: colorScheme.primaryContainer,
                   borderRadius: BorderRadius.circular(10.r),
                   border: Border.all(width: 0.5),
                 ),
@@ -213,14 +257,14 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                             height: 28.h,
                             padding: EdgeInsets.all(8.r),
                             decoration: BoxDecoration(
-                              color: Colors.blueAccent,
+                              color: colorScheme.primary,
                               borderRadius: BorderRadius.circular(8.r),
                             ),
                             child: Center(
                               child: Icon(
                                 Icons.send_outlined,
                                 size: 16.r,
-                                color: Colors.white,
+                                color: colorScheme.onPrimary,
                               ),
                             ),
                           ),
@@ -234,7 +278,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
               Container(
                 padding: EdgeInsets.all(10.r),
                 decoration: BoxDecoration(
-                  color: Colors.black12,
+                  color: colorScheme.primaryContainer,
                   borderRadius: BorderRadius.circular(10.r),
                   border: Border.all(width: 0.5),
                 ),

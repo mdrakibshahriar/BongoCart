@@ -39,3 +39,30 @@ final class SearchProductEvent extends ProductsEvent {
   @override
   List<Object?> get props => [query];
 }
+
+final class AddProduct extends ProductsEvent {
+  final ProductEntity product;
+
+  const AddProduct({required this.product});
+
+  @override
+  List<Object?> get props => [product];
+}
+
+final class UpdateProduct extends ProductsEvent {
+  final ProductEntity product;
+
+  const UpdateProduct({required this.product});
+
+  @override
+  List<Object?> get props => [product];
+}
+
+final class DeleteProduct extends ProductsEvent {
+  final String id;
+
+  const DeleteProduct({required this.id});
+
+  @override
+  List<Object?> get props => [id];
+}

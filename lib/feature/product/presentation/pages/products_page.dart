@@ -1,16 +1,16 @@
 import 'package:bongocart/feature/category/cubit/cate_cubit.dart';
 import 'package:bongocart/feature/category/cate_model.dart';
+import 'package:bongocart/feature/product/presentation/widgets/product_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
-import 'package:bongocart/core/common/widgets/loader.dart';
 import 'package:bongocart/core/utils/image_viewer.dart';
 import 'package:bongocart/core/utils/show_snackbar.dart';
 import 'package:bongocart/feature/cart/presentation/bloc/cart_bloc.dart';
 import 'package:bongocart/feature/product/presentation/bloc/products_bloc.dart';
 import 'package:bongocart/feature/product/presentation/widgets/custom_button.dart';
 import 'package:bongocart/feature/product/presentation/widgets/product_details_page.dart';
+import 'package:line_icons/line_icons.dart';
 
 class ProductsPage extends StatefulWidget {
   static route() => MaterialPageRoute(builder: (context) => ProductsPage());
@@ -54,11 +54,13 @@ class _ProductsPageState extends State<ProductsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final coloScheme = theme.colorScheme;
     return Scaffold(
       body: BlocBuilder<ProductsBloc, ProductsState>(
         builder: (context, state) {
           if (state is ProductLoading) {
-            return const Loader();
+            return const ProductSkeleton();
           } else if (state is ProductError) {
             return Center(child: Text('Error: ${state.message}'));
           } else if (state is ProductLoaded) {
@@ -114,7 +116,9 @@ class _ProductsPageState extends State<ProductsPage> {
                         ),
                         SizedBox(height: 10.h),
                         CustomButton(
-                          onTap: () {},
+                          onTap: () {
+                            Navigator.push(context, ProductSkeleton.route());
+                          },
                           buttonColor: Colors.white,
                           buttonText: "Shop Now",
                           textColor: Color(0xFF4F46E5),
@@ -125,15 +129,7 @@ class _ProductsPageState extends State<ProductsPage> {
                     ),
                   ),
                   SizedBox(height: 24.h),
-                  Text(
-                    'CATEGORIES',
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.1,
-                      color: Colors.grey,
-                    ),
-                  ),
+                  Text('CATEGORIES'),
                   SizedBox(height: 10.h),
                   SizedBox(
                     height: 38.h,
@@ -227,12 +223,15 @@ class _ProductsPageState extends State<ProductsPage> {
                           fontSize: 12.sp,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 1.1,
-                          color: Colors.grey,
+                          color: coloScheme.onPrimaryContainer,
                         ),
                       ),
                       Text(
                         '${state.products.length} items',
-                        style: TextStyle(fontSize: 12.sp, color: Colors.grey),
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          color: coloScheme.inversePrimary,
+                        ),
                       ),
                       SizedBox(height: 12.h),
                     ],
@@ -259,9 +258,10 @@ class _ProductsPageState extends State<ProductsPage> {
 
                         return Container(
                           decoration: BoxDecoration(
-                            color: Theme.of(context).cardColor,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: Colors.black12),
+                            borderRadius: BorderRadius.circular(16.r),
+                            border: Border.all(
+                              color: coloScheme.primaryContainer,
+                            ),
                           ),
                           padding: EdgeInsets.all(10.r),
                           child: Column(
@@ -278,11 +278,14 @@ class _ProductsPageState extends State<ProductsPage> {
                                   child: Container(
                                     width: double.infinity,
                                     decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(12),
-                                      color: Colors.black26,
+                                      borderRadius: BorderRadius.circular(10.r),
+                                      color: coloScheme.onPrimary,
                                     ),
-                                    child: ImageViewer(
-                                      imageUrl: product.imageUrl,
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(10.r),
+                                      child: ImageViewer(
+                                        imageUrl: product.imageUrl,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -290,23 +293,23 @@ class _ProductsPageState extends State<ProductsPage> {
                               SizedBox(height: 8.h),
                               Text(
                                 product.brand.toUpperCase(),
-                                style: const TextStyle(
-                                  fontSize: 10,
-                                  color: Color(0xFF6366F1),
+                                style: TextStyle(
+                                  fontSize: 10.sp,
+                                  color: coloScheme.secondary,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              const SizedBox(height: 2),
+                              SizedBox(height: 2.h),
                               Text(
                                 product.productName,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 12,
+                                  fontSize: 12.sp,
                                 ),
                               ),
-                              const SizedBox(height: 6),
+                              SizedBox(height: 6.h),
                               Divider(),
                               Row(
                                 mainAxisAlignment:
@@ -314,17 +317,12 @@ class _ProductsPageState extends State<ProductsPage> {
                                 children: [
                                   Text(
                                     '${product.price.toStringAsFixed(0)} TK',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontWeight: FontWeight.w800,
-                                      fontSize: 14,
+                                      fontSize: 14.sp,
                                     ),
                                   ),
-                                  IconButton.filled(
-                                    iconSize: 16,
-                                    style: IconButton.styleFrom(
-                                      backgroundColor: const Color(0xFF6366F1),
-                                    ),
-                                    icon: const Icon(Icons.add),
+                                  IconButton.filledTonal(
                                     onPressed: () {
                                       context.read<CartBloc>().add(
                                         AddToCartEvent(product: product),
@@ -333,6 +331,7 @@ class _ProductsPageState extends State<ProductsPage> {
                                         '${product.productName} added to cart',
                                       );
                                     },
+                                    icon: Icon(LineIcons.addToShoppingCart),
                                   ),
                                 ],
                               ),
@@ -384,9 +383,7 @@ class _ProductsPageState extends State<ProductsPage> {
         label: Text(label),
         selected: selected,
         onSelected: (_) => onTap(),
-        selectedColor: const Color(0xFF6366F1),
         labelStyle: TextStyle(
-          color: selected ? Colors.white : Colors.grey,
           fontSize: 12.sp,
           fontWeight: selected ? FontWeight.bold : FontWeight.normal,
         ),

@@ -24,19 +24,19 @@ class LoginUseCase {
 }
 
 class RegisterParams extends Equatable {
-  final String name;
+  final String firstName;
+  final String lastName;
   final String email;
   final String password;
-  final String? phone;
 
   const RegisterParams({
-    required this.name,
+    required this.firstName,
+    required this.lastName,
     required this.email,
     required this.password,
-    this.phone,
   });
   @override
-  List<Object?> get props => [name, email, password, phone];
+  List<Object?> get props => [firstName, lastName, email, password];
 }
 
 class RegisterUseCase {
@@ -46,10 +46,10 @@ class RegisterUseCase {
     RegisterParams params,
   ) {
     return authRepository.register(
-      name: params.name,
+      firstName: params.firstName,
+      lastName: params.lastName,
       email: params.email,
       password: params.password,
-      phone: params.phone,
     );
   }
 }

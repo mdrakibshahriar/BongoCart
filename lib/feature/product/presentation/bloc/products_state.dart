@@ -23,6 +23,11 @@ final class ProductLoaded extends ProductsState {
   final String? brand;
   final String sortBy;
   final String sortOrder;
+  final bool isAdding;
+  final bool isUpdating;
+  final bool isDeleting;
+  final String? operationError;
+  final String? operationSuccess;
 
   const ProductLoaded({
     required this.products,
@@ -36,6 +41,11 @@ final class ProductLoaded extends ProductsState {
     this.brand,
     this.sortBy = 'createdAt',
     this.sortOrder = 'desc',
+    this.isAdding = false,
+    this.isUpdating = false,
+    this.isDeleting = false,
+    this.operationError,
+    this.operationSuccess,
   });
 
   ProductLoaded copyWith({
@@ -46,6 +56,13 @@ final class ProductLoaded extends ProductsState {
     bool? isLoadingMore,
     String? loadMoreError,
     bool clearLoadMoreError = false,
+    bool? isAdding,
+    bool? isUpdating,
+    bool? isDeleting,
+    String? operationError,
+    bool clearOperationError = false,
+    String? operationSuccess,
+    bool clearOperationSuccess = false,
   }) {
     return ProductLoaded(
       products: products ?? this.products,
@@ -61,6 +78,15 @@ final class ProductLoaded extends ProductsState {
       brand: brand,
       sortBy: sortBy,
       sortOrder: sortOrder,
+      isAdding: isAdding ?? this.isAdding,
+      isUpdating: isUpdating ?? this.isUpdating,
+      isDeleting: isDeleting ?? this.isDeleting,
+      operationError: clearOperationError
+          ? null
+          : operationError ?? this.operationError,
+      operationSuccess: clearOperationSuccess
+          ? null
+          : operationSuccess ?? this.operationSuccess,
     );
   }
 
@@ -77,6 +103,11 @@ final class ProductLoaded extends ProductsState {
     brand,
     sortBy,
     sortOrder,
+    isAdding,
+    isUpdating,
+    isDeleting,
+    operationError,
+    operationSuccess,
   ];
 }
 

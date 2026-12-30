@@ -14,10 +14,10 @@ class RegisterUseCase {
     RegisterParams params,
   ) {
     return authRepository.register(
-      name: params.name,
+      firstName: params.firstName,
+      lastName: params.lastName,
       email: params.email,
       password: params.password,
-      phone: params.phone,
     );
   }
 }

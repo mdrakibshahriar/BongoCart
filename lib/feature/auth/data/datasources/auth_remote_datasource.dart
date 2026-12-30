@@ -8,17 +8,20 @@ abstract class AuthRemoteDatasource {
     required String password,
   });
   Future<({UserModel user, String token})> register({
-    required String name,
+    required String firstName,
+    required String lastName,
     required String email,
     required String password,
-    String? phone,
   });
   Future<UserModel> getUser(String email);
   Future<UserModel> updateAddress({
-    required String email,
     required String address,
     required String city,
     required String postalCode,
+  });
+  Future<UserModel> updateProfile({
+    required String phone,
+    required String gender,
   });
 }
 
@@ -35,6 +38,7 @@ class AuthRemoteDatasourceImpl implements AuthRemoteDatasource {
       ApiEndpoints.userLogin,
       data: {'email': email, 'password': password},
     );
+
     //print(ApiEndpoints.userLogin);
     //print(response.data);
     if (response.statusCode == 200 && response.data['success'] == true) {
@@ -62,18 +66,18 @@ class AuthRemoteDatasourceImpl implements AuthRemoteDatasource {
 
   @override
   Future<({UserModel user, String token})> register({
-    required String name,
+    required String firstName,
+    required String lastName,
     required String email,
     required String password,
-    String? phone,
   }) async {
     final response = await apiClient.post(
       ApiEndpoints.userCreate,
       data: {
-        'name': name,
+        'firstName': firstName,
+        'lastName': lastName,
         'email': email,
         'password': password,
-        'phone': phone,
       },
     );
 
@@ -88,24 +92,34 @@ class AuthRemoteDatasourceImpl implements AuthRemoteDatasource {
 
   @override
   Future<UserModel> updateAddress({
-    required String email,
     required String address,
     required String city,
     required String postalCode,
   }) async {
     final response = await apiClient.patch(
       ApiEndpoints.userUpdateAddress,
-      data: {
-        'email': email,
-        'address': address,
-        'city': city,
-        'postalCode': postalCode,
-      },
+      data: {'address': address, 'city': city, 'postalCode': postalCode},
     );
     if (response.statusCode == 200 && response.data['data']['result']) {
       return UserModel.fromJson(response.data['data']['result']);
     } else {
       throw Exception(response.data['message'] ?? 'user address update failed');
+    }
+  }
+
+  @override
+  Future<UserModel> updateProfile({
+    required String phone,
+    required String gender,
+  }) async {
+    final response = await apiClient.patch(
+      ApiEndpoints.userUpdate,
+      data: {'phone': phone, 'gender': gender},
+    );
+    if (response.statusCode == 200 && response.data['data']['result']) {
+      return UserModel.fromJson(response.data['data']['result']);
+    } else {
+      throw Exception(response.data['message'] ?? 'user profile update failed');
     }
   }
 }

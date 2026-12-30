@@ -67,17 +67,17 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Either<Failure, ({UserEntity user, String token})>> register({
-    required String name,
+    required String firstName,
+    required String lastName,
     required String email,
     required String password,
-    String? phone,
   }) async {
     try {
       final result = await remoteDatasource.register(
-        name: name,
+        firstName: firstName,
+        lastName: lastName,
         email: email,
         password: password,
-        phone: phone ?? " ",
       );
       await preferences.setString(tokenKey, result.token);
       await preferences.setString(userEmailKey, result.user.email);
@@ -89,17 +89,31 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Either<Failure, UserEntity>> updateAddress({
-    required String email,
     required String address,
     required String city,
     required String postalCode,
   }) async {
     try {
       final result = await remoteDatasource.updateAddress(
-        email: email,
         address: address,
         city: city,
         postalCode: postalCode,
+      );
+      return Right(result);
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, UserEntity>> updateProfile({
+    required String phone,
+    required String gender,
+  }) async {
+    try {
+      final result = await remoteDatasource.updateProfile(
+        phone: phone,
+        gender: gender,
       );
       return Right(result);
     } catch (e) {

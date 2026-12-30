@@ -16,4 +16,8 @@ abstract class ProductRepository {
   Future<Either<Failure, ({List<ProductEntity> products})>> searchProduct({
     String? searchKeyword,
   });
+
+  Future<Either<Failure, Unit>> addProduct(ProductEntity product);
+  Future<Either<Failure, Unit>> updateProduct(ProductEntity product);
+  Future<Either<Failure, Unit>> deleteProduct({required String id});
 }

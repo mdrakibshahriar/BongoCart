@@ -21,6 +21,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<LoginRequestEvent>(_onLoginRequested);
     on<RegisterRequestEvent>(_onRegisterRequested);
     on<UpdateAddressRequestEvent>(_onUpdateAddressRequested);
+    on<UpdateProfileRequestEvent>(_onUpdateProfileRequested);
     on<LogoutRequestEvent>(_onLogoutRequested);
   }
   Future<void> _onCheckAuthStatusEvent(
@@ -59,10 +60,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(AuthLoading());
     final result = await registerUseCase(
       RegisterParams(
-        name: event.name,
+        firstName: event.firstName,
+        lastName: event.lastName,
         email: event.email,
         password: event.password,
-        phone: event.phone,
       ),
     );
     result.fold(
@@ -78,7 +79,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     if (state is Authenticated) {
       final current = state as Authenticated;
       final result = await authRepository.updateAddress(
-        email: event.email,
         address: event.address,
         city: event.city,
         postalCode: event.postalCode,
@@ -87,6 +87,24 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         (failure) => emit(AuthError(failure.message)),
         (updatedUser) =>
             emit(Authenticated(user: updatedUser, token: current.token)),
+      );
+    }
+  }
+
+  Future<void> _onUpdateProfileRequested(
+    UpdateProfileRequestEvent event,
+    Emitter<AuthState> emit,
+  ) async {
+    if (state is Authenticated) {
+      final current = state as Authenticated;
+      final result = await authRepository.updateProfile(
+        phone: event.phone,
+        gender: event.gender,
+      );
+      result.fold(
+        (failure) => emit(AuthError(failure.message)),
+        (updateUser) =>
+            emit(Authenticated(user: updateUser, token: current.token)),
       );
     }
   }

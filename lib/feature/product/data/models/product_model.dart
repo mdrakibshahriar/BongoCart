@@ -44,9 +44,33 @@ class ProductModel extends ProductEntity {
       updatedAt: DateTime.parse(json["updatedAt"]),
     );
   }
+
+  factory ProductModel.fromEntity(ProductEntity entity) {
+    return ProductModel(
+      id: entity.id,
+      productName: entity.productName,
+      price: entity.price,
+      oldPrice: entity.oldPrice,
+      brand: entity.brand,
+      description: entity.description,
+      imageUrl: entity.imageUrl,
+      imageThree: entity.imageThree,
+      category: entity.category,
+      ratings: entity.ratings,
+      sales: entity.sales,
+      availableQuantity: entity.availableQuantity,
+      size: entity.size,
+      averageRating: entity.averageRating,
+      ratingsQuantity: entity.ratingsQuantity,
+      v: entity.v,
+      createdAt: entity.createdAt,
+      updatedAt: entity.updatedAt,
+    );
+  }
+
   Map<String, dynamic> toJson() {
     return {
-      "_id": id,
+      //"_id": id,
       "productName": productName,
       "price": price,
       "old_price": oldPrice,
@@ -55,15 +79,14 @@ class ProductModel extends ProductEntity {
       "imageUrl": imageUrl,
       "imageThree": imageThree,
       "category": category,
-      "ratings": ratings,
-      "sales": sales,
+      //"ratings": ratings,
+      //"sales": sales,
       "availableQuantity": availableQuantity,
       "size": List<dynamic>.from(size.map((x) => x)),
-      "averageRating": averageRating,
-      "ratingsQuantity": ratingsQuantity,
-      "__v": v,
-      "createdAt": createdAt.toIso8601String(),
-      "updatedAt": updatedAt.toIso8601String(),
+      //"averageRating": averageRating,
+      //"ratingsQuantity": ratingsQuantity,
+      //"createdAt": createdAt.toIso8601String(),
+      //"updatedAt": updatedAt.toIso8601String(),
     };
   }
 }

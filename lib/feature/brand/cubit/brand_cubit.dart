@@ -28,4 +28,66 @@ class BrandCubit extends Cubit<BrandState> {
       emit(currentState.copyWith(selectedBrand: brandName));
     }
   }
+
+  Future<void> addBrand({
+    required String name,
+    required String imageUrl,
+  }) async {
+    final currentState = state;
+    if (currentState is! BrandLoaded || currentState.isAdding) {
+      return;
+    }
+    emit(currentState.copyWith(isAdding: true, clearAddError: true));
+    try {
+      await repository.addBrand(name: name, imageUrl: imageUrl);
+      final result = await repository.getBrands();
+      emit(currentState.copyWith(brands: result.brands, isAdding: false));
+    } catch (e) {
+      emit(currentState.copyWith(isAdding: false, addError: e.toString()));
+    }
+  }
+
+  Future<void> updateBrand({
+    required String id,
+    required String name,
+    required String imageUrl,
+  }) async {
+    final currentState = state;
+
+    if (currentState is! BrandLoaded) return;
+
+    try {
+      await repository.updateBrand(id: id, name: name, imageUrl: imageUrl);
+
+      final result = await repository.getBrands();
+
+      emit(currentState.copyWith(brands: result.brands));
+    } catch (e) {
+      emit(BrandError(e.toString()));
+    }
+  }
+
+  Future<void> deleteBrand({required String id}) async {
+    final currentState = state;
+
+    if (currentState is! BrandLoaded) return;
+
+    try {
+      await repository.deleteBrand(id: id);
+
+      final result = await repository.getBrands();
+
+      emit(
+        currentState.copyWith(
+          brands: result.brands,
+          clearSelectedBrand: currentState.brands.any(
+            (brand) =>
+                brand.id == id && brand.name == currentState.selectedBrand,
+          ),
+        ),
+      );
+    } catch (e) {
+      emit(BrandError(e.toString()));
+    }
+  }
 }

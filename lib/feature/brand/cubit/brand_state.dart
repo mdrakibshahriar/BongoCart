@@ -18,23 +18,35 @@ final class BrandLoading extends BrandState {
 final class BrandLoaded extends BrandState {
   final List<BrandModel> brands;
   final String? selectedBrand;
-  const BrandLoaded({required this.brands, this.selectedBrand});
+  final bool isAdding;
+  final String? addError;
+  const BrandLoaded({
+    required this.brands,
+    this.selectedBrand,
+    this.isAdding = false,
+    this.addError,
+  });
 
   BrandLoaded copyWith({
     List<BrandModel>? brands,
     String? selectedBrand,
     bool clearSelectedBrand = false,
+    bool? isAdding,
+    String? addError,
+    bool clearAddError = false,
   }) {
     return BrandLoaded(
       brands: brands ?? this.brands,
       selectedBrand: clearSelectedBrand
           ? null
           : (selectedBrand ?? this.selectedBrand),
+      isAdding: isAdding ?? this.isAdding,
+      addError: clearAddError ? null : addError ?? this.addError,
     );
   }
 
   @override
-  List<Object?> get props => [brands, selectedBrand];
+  List<Object?> get props => [brands, selectedBrand, isAdding, addError];
 }
 
 final class BrandError extends BrandState {

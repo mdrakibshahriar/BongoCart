@@ -12,6 +12,7 @@ class UserModel extends UserEntity {
     required super.city,
     required super.postalCode,
     required super.avatarUrl,
+    required super.gender,
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
@@ -20,6 +21,7 @@ class UserModel extends UserEntity {
       firstName: json['firstName'] ?? '',
       lastName: json['lastName'] ?? '',
       email: json['email'] ?? '',
+      gender: json["gender"] ?? '',
       role: json['role'] ?? 'User',
       phone: json['phone'] ?? 0,
       address: json['address'] ?? '',
@@ -34,6 +36,7 @@ class UserModel extends UserEntity {
       'firstName': firstName,
       'lastName': lastName,
       'email': email,
+      'gender': gender,
       'role': role,
       'phone': phone,
       'address': address,

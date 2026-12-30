@@ -1,10 +1,12 @@
 import 'package:bongocart/core/common/widgets/loader.dart';
-import 'package:bongocart/core/theme/app_palette.dart';
 import 'package:bongocart/core/utils/show_snackbar.dart';
 import 'package:bongocart/feature/auth/presentation/bloc/auth_bloc.dart';
 import 'package:bongocart/feature/auth/presentation/pages/sign_up_page.dart';
 import 'package:bongocart/feature/auth/presentation/widgets/auth_button.dart';
 import 'package:bongocart/feature/auth/presentation/widgets/auth_field.dart';
+import 'package:bongocart/feature/dashboard/presentation/pages/dashboard_page.dart';
+import 'package:bongocart/feature/dashboard/presentation/widgets/dashboard.dart';
+import 'package:bongocart/feature/main_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
@@ -37,12 +39,18 @@ class _LoginPageState extends State<LoginPage> {
         child: BlocConsumer<AuthBloc, AuthState>(
           listener: (context, state) {
             if (state is AuthError) {
+              print(state.message);
               showSnackbar(state.message);
             }
           },
           builder: (context, state) {
             if (state is AuthLoading) {
               return const Loader();
+            } else if (state is Authenticated) {
+              if (state.user.role == "Admin" || state.user.isAdmin) {
+                return DashboardPage();
+              }
+              return MainScreen(key: MainScreen.stateKey);
             }
             return Form(
               key: formKey,
@@ -92,13 +100,29 @@ class _LoginPageState extends State<LoginPage> {
                             text: 'Sign Up',
                             style: Theme.of(context).textTheme.titleMedium
                                 ?.copyWith(
-                                  color: AppPalette.gradient2,
                                   fontWeight: FontWeight.bold,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.secondary,
                                 ),
                           ),
                         ],
                       ),
                     ),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      emailController.text = "sakib@mail.com";
+                      passwordController.text = "test1234";
+                    },
+                    child: Text("login as User"),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      emailController.text = "rakib@mail.com";
+                      passwordController.text = "test1234";
+                    },
+                    child: Text("login as Admin"),
                   ),
                 ],
               ),

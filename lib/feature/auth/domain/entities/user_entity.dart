@@ -5,6 +5,7 @@ class UserEntity extends Equatable {
   final String firstName;
   final String lastName;
   final String email;
+  final String gender;
   final String role;
   final int phone;
   final String address;
@@ -17,6 +18,7 @@ class UserEntity extends Equatable {
     required this.firstName,
     required this.lastName,
     required this.email,
+    required this.gender,
     required this.role,
     required this.phone,
     required this.address,
@@ -33,6 +35,7 @@ class UserEntity extends Equatable {
     firstName,
     lastName,
     email,
+    gender,
     role,
     phone,
     address,

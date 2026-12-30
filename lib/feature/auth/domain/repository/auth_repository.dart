@@ -8,17 +8,20 @@ abstract class AuthRepository {
     required String password,
   });
   Future<Either<Failure, ({UserEntity user, String token})>> register({
-    required String name,
+    required String firstName,
+    required String lastName,
     required String email,
     required String password,
-    String? phone,
   });
   Future<Either<Failure, ({UserEntity user, String token})>> getCurrentUser();
   Future<Either<Failure, UserEntity>> updateAddress({
-    required String email,
     required String address,
     required String city,
     required String postalCode,
+  });
+  Future<Either<Failure, UserEntity>> updateProfile({
+    required String phone,
+    required String gender,
   });
   Future<void> logout();
 }

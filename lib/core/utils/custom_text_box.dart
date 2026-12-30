@@ -5,7 +5,7 @@ class CustomTextBox extends StatefulWidget {
   final IconData? icon;
   final double? fontSize, iconSize;
   final String? preText, postText;
-  final Color boxColor, fontColor;
+  final Color? boxColor, fontColor;
   final FontWeight fw;
   final TextDecoration textDecoration;
   const CustomTextBox({
@@ -16,7 +16,7 @@ class CustomTextBox extends StatefulWidget {
     this.preText = '',
     this.postText = '',
     this.boxColor = Colors.transparent,
-    this.fontColor = Colors.black,
+    this.fontColor,
     this.fw = FontWeight.normal,
     this.textDecoration = TextDecoration.none,
   });
@@ -46,7 +46,7 @@ class _CustomTextBoxState extends State<CustomTextBox> {
           Text(
             "${widget.preText} ${widget.postText}",
             style: TextStyle(
-              color: widget.fontColor,
+              color: widget.fontColor ?? Theme.of(context).colorScheme.primary,
               fontWeight: widget.fw,
               fontSize: widget.fontSize,
               decoration: widget.textDecoration,

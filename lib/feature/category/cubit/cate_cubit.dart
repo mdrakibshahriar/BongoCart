@@ -28,4 +28,63 @@ class CateCubit extends Cubit<CateState> {
       emit(currentState.copyWith(selectedCate: cateName));
     }
   }
+
+  Future<void> addCate({required String name, required String imageUrl}) async {
+    final currentState = state;
+    if (currentState is! CateLoaded || currentState.isAdding) {
+      return;
+    }
+    emit(currentState.copyWith(isAdding: true, clearAddError: true));
+    try {
+      await repository.addCate(name: name, imageUrl: imageUrl);
+      final result = await repository.getCates();
+      emit(currentState.copyWith(cates: result.cates, isAdding: false));
+    } catch (e) {
+      emit(currentState.copyWith(isAdding: false, addError: e.toString()));
+    }
+  }
+
+  Future<void> updateCate({
+    required String id,
+    required String name,
+    required String imageUrl,
+  }) async {
+    final currentState = state;
+
+    if (currentState is! CateLoaded) return;
+
+    try {
+      await repository.updateCate(id: id, name: name, imageUrl: imageUrl);
+
+      final result = await repository.getCates();
+
+      emit(currentState.copyWith(cates: result.cates));
+    } catch (e) {
+      emit(CateError(e.toString()));
+    }
+  }
+
+  Future<void> deleteCate({required String id}) async {
+    final currentState = state;
+
+    if (currentState is! CateLoaded) return;
+
+    try {
+      await repository.deleteCate(id: id);
+
+      final result = await repository.getCates();
+
+      emit(
+        currentState.copyWith(
+          cates: result.cates,
+          clearSelectedCate: currentState.cates.any(
+            (brand) =>
+                brand.id == id && brand.name == currentState.selectedCate,
+          ),
+        ),
+      );
+    } catch (e) {
+      emit(CateError(e.toString()));
+    }
+  }
 }
